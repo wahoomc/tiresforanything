@@ -1,7 +1,7 @@
 {
  "/": [
-  "d131cf6869ba196ae3659728365d1d6e22a00e9d",
-  "2026-11-14"
+  "1bbb91f3c6f18a55e10a0c23c3865902e52e2dbf",
+  "2026-12-05"
  ],
  "/about/": [
   "4594b043bb445e3477b8df1e22ef09875385d351",
@@ -24,8 +24,8 @@
   "2026-11-13"
  ],
  "/blog/": [
-  "d65ef0693315e80efd725dc4b0ef8448902adcc6",
-  "2026-11-14"
+  "1d1eca11d78f0cebd4d6031ac443ef2a46ab2764",
+  "2026-12-05"
  ],
  "/blog/cdl-pre-trip-tire-inspection": [
   "7b6a4173624a57b0cd5d24675c0488b57c568032",
@@ -34,6 +34,10 @@
  "/blog/cushion-vs-pneumatic-forklift-tires": [
   "63356f60ccd91824f6da84b5042624f58bb51f36",
   "2026-12-08"
+ ],
+ "/blog/different-tire-size-than-stock": [
+  "305791af47b55420c4ea83029b034e7e2f29115d",
+  "2027-01-05"
  ],
  "/blog/hand-truck-wheelbarrow-tire-replacement": [
   "477b48cde9c998b610010c705f56d4c361633c94",
@@ -75,9 +79,17 @@
   "b3d7df7e388e762a2b4d9a5aeda487e901c478d1",
   "2026-11-16"
  ],
+ "/blog/tire-explosion-inflating-safety": [
+  "54c2034e9ed62dc50698308d741c7cbf549d7851",
+  "2026-12-09"
+ ],
  "/blog/tire-pressure-light-cold-weather": [
   "3b39e320fe263999316196e6801d1682414bdc8e",
   "2026-11-23"
+ ],
+ "/blog/tire-rotation-patterns": [
+  "8bebcc5c96a3015262d07ac4d3af06c39ed6094f",
+  "2026-12-17"
  ],
  "/blog/tire-sealant-vs-plug-vs-patch": [
   "8789cf7fea711e4c2d35ea93d922de4c66b5456c",
@@ -128,8 +140,8 @@
   "2026-11-13"
  ],
  "/light-truck-suv-tires/": [
-  "89b4b76b89b6dfe0d9b0240157bbcdb8dce31781",
-  "2026-11-14"
+  "51ddaf6926db5351e0d5f9e2705244762f335cbd",
+  "2026-12-05"
  ],
  "/military-truck-tires/": [
   "3dbd59615f8915cdb648c28772510073ff57dede",
@@ -140,8 +152,8 @@
   "2026-11-12"
  ],
  "/passenger-car-tires/": [
-  "86f6f1c1562e2a23ae2ef799e908f4ec3bb64977",
-  "2026-11-14"
+  "e200279801023a9bc6c1ebed4c15b19451b69afc",
+  "2026-12-05"
  ],
  "/privacy/": [
   "f29a238ec443d7e19820e1c56c659ee9fde94f94",
@@ -160,8 +172,8 @@
   "2026-11-14"
  ],
  "/semi-truck-tires/": [
-  "2f734fc050143db9075be8c83fe617f7517151bc",
-  "2026-11-14"
+  "499daead6a3d6940f1316169909af28dfd89303c",
+  "2026-12-05"
  ],
  "/terms/": [
   "1a7d81dcd00d2d53b2d96c7a63fe8ea4da783b3c",

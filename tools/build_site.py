@@ -144,14 +144,17 @@ POSTS = {
     "portable-tire-inflator-guide": "How to pick a portable tire inflator",
     "tire-sidewall-bulge": "Is a sidewall bulge dangerous?",
     "cdl-pre-trip-tire-inspection": "CDL pre-trip tire inspection: what to check",
+    "tire-explosion-inflating-safety": "Why tires explode when you air them up",
+    "tire-rotation-patterns": "Tire rotation patterns for every vehicle",
+    "different-tire-size-than-stock": "Can I run a different tire size than stock?",
 }
 RELATED = {
     "trailer": ["st-vs-lt-trailer-tires", "tire-date-code", "tire-balancing-beads-vs-wheel-weights", "tire-wheel-rim-definitions"],
     "motorcycle": ["tire-date-code", "tire-balancing-beads-vs-wheel-weights"],
-    "cars": ["winter-tires-vs-all-season", "tire-pressure-light-cold-weather", "tire-sidewall-bulge", "how-to-read-tire-size"],
-    "trucks": ["winter-tires-vs-all-season", "tire-sidewall-bulge", "how-to-read-tire-size", "tire-balancing-beads-vs-wheel-weights"],
+    "cars": ["winter-tires-vs-all-season", "tire-pressure-light-cold-weather", "tire-rotation-patterns", "tire-sidewall-bulge"],
+    "trucks": ["winter-tires-vs-all-season", "different-tire-size-than-stock", "tire-sidewall-bulge", "how-to-read-tire-size"],
     "rv": ["tire-date-code", "portable-tire-inflator-guide", "cdl-pre-trip-tire-inspection", "tire-balancing-beads-vs-wheel-weights"],
-    "semi": ["cdl-pre-trip-tire-inspection", "how-to-read-tire-size", "tire-balancing-beads-vs-wheel-weights"],
+    "semi": ["cdl-pre-trip-tire-inspection", "tire-explosion-inflating-safety", "how-to-read-tire-size", "tire-balancing-beads-vs-wheel-weights"],
     "atv": ["tire-balancing-beads-vs-wheel-weights", "tire-wheel-rim-definitions", "tire-sealant-vs-plug-vs-patch"],
     "lawn": ["hand-truck-wheelbarrow-tire-replacement", "snowblower-tires-chains", "tire-sealant-vs-plug-vs-patch", "tire-wheel-rim-definitions"],
     "casters": ["how-to-replace-office-chair-casters", "tire-wheel-rim-definitions"],
@@ -358,6 +361,12 @@ BLOG = [  # slug, tab title, Google description
      "A bubble on your tire's sidewall means the inside is damaged and it can't be repaired. How to tell a bulge from a normal dent, what causes it, and what to do now."),
     ("cdl-pre-trip-tire-inspection", "CDL Pre-Trip Tire Inspection: What to Check",
      "The tire part of a CDL pre-trip, in plain English: tread depth (4/32 steer, 2/32 others), inflation, cuts, duals, valve stems and the rule on recaps for bus front tires."),
+    ("tire-explosion-inflating-safety", "Tire Explosions While Inflating: Why the Cage Matters",
+     "Tires can explode while being aired up, and tire techs die from it every year. Why it happens, the mistakes behind real accidents, and how to mount and inflate safely."),
+    ("tire-rotation-patterns", "Tire Rotation Patterns for Every Vehicle",
+     "Which tire rotation pattern your vehicle needs: forward cross, rearward cross, X, front-to-rear for directional tires, side-to-side for staggered sizes. Plus how often."),
+    ("different-tire-size-than-stock", "Can I Use a Different Tire Size? Plus-Sizing Explained",
+     "When a different tire size is OK and when it isn't. The 3% diameter rule, load index, wheel width, clearance and what bigger tires do to your speedometer."),
 ]
 
 def build_blog():
