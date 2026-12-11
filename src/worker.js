@@ -232,10 +232,15 @@ async function handleTireRack(request, env, ctx, url) {
         variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [size.prefix + size.core], pid: TR_CJ.pid },
       }),
     });
-    data = await res.json();
-    if (!res.ok || data.errors) throw new Error("cj");
+    data = await res.json().catch(() => ({}));
+    if (!res.ok || data.errors) {
+      // CJ's own error text (never the token) helps when a field name or permission is off.
+      const detail = String(data?.errors?.[0]?.message || `HTTP ${res.status}`).slice(0, 200);
+      console.log("tirerack search failed:", detail);
+      return json({ ok: false, reason: "api", detail }, 502);
+    }
   } catch {
-    return json({ ok: false, reason: "api" }, 502);
+    return json({ ok: false, reason: "api", detail: "network" }, 502);
   }
 
   // CJ's keyword search is loose, so keep only tires whose title has this exact size.
