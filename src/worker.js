@@ -214,7 +214,7 @@ async function handleTireRack(request, env, ctx, url) {
 
   const cacheKey = new Request(`https://tiresforanything.com/api/tirerack-cache/${encodeURIComponent(size.prefix + size.core)}`);
   const cache = caches.default;
-  const hit = await cache.match(cacheKey);
+  const hit = url.searchParams.has("debug") ? null : await cache.match(cacheKey);
   if (hit) return hit;
 
   const query = `query TR($cid: ID!, $partners: [ID!], $kw: [String!], $pid: ID!) {
@@ -229,7 +229,7 @@ async function handleTireRack(request, env, ctx, url) {
       headers: { authorization: `Bearer ${env.CJ_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({
         query,
-        variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [size.prefix + size.core], pid: TR_CJ.pid },
+        variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [url.searchParams.get("kw") && url.hostname.endsWith(".workers.dev") ? url.searchParams.get("kw").slice(0, 30) : size.prefix + size.core], pid: TR_CJ.pid },
       }),
     });
     const raw = await res.text();
@@ -251,6 +251,10 @@ async function handleTireRack(request, env, ctx, url) {
   // CJ's keyword search is loose, so keep only tires whose title has this exact size.
   const want = size.core.replace("/", "\\/").replace(/\./g, "\\.").replace("R", "Z?R");
   const sizeRe = new RegExp(`(^|[^0-9A-Z])${size.prefix === "LT" ? "LT" : size.prefix === "ST" ? "ST" : "(P)?"}${want}([^0-9.]|$)`, "i");
+  if (url.searchParams.get("debug") === "1" && url.hostname.endsWith(".workers.dev")) {
+    const list = data?.data?.shoppingProducts?.resultList || [];
+    return json({ kw: size.prefix + size.core, n: list.length, titles: list.slice(0, 40).map((p) => String(p.title || "").slice(0, 90)) });
+  }
   const seen = new Set();
   const items = [];
   for (const p of data?.data?.shoppingProducts?.resultList || []) {
