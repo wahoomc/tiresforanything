@@ -193,7 +193,7 @@ const TR_CJ = {
   pid: "101912573", // promotional property: www.tiresforanything.com
   adId: "15734228", // Tire Rack link ID used for deep links
 };
-const TR_CLICK = /^https:\/\/www\.(tkqlhce|anrdoezrs|jdoqocy|dpbolvw|kqzyfj)\.com\/click-101912573-\d+/;
+const TR_CLICK = /^https:\/\/www\.((tkqlhce|jdoqocy|kqzyfj)\.com|(anrdoezrs|dpbolvw)\.net)\/click-101912573-\d+/;
 
 function trDeepLink(link) {
   return `https://www.tkqlhce.com/click-${TR_CJ.pid}-${TR_CJ.adId}?url=${encodeURIComponent(link)}`;
@@ -203,8 +203,9 @@ function trNormalSize(raw) {
   const s = String(raw || "").toUpperCase().replace(/\s+/g, "").slice(0, 24);
   const m = s.match(/^(P|LT|ST)?(\d{3}\/\d{2})Z?R(\d{2})$/) || s.match(/^(\d{2}(?:\.\d)?X\d{1,2}(?:\.\d{1,2})?)R(\d{2})(LT)?$/);
   if (!m) return null;
-  if (s.includes("/")) return { prefix: m[1] || "", core: `${m[2]}R${m[3]}` };
-  return { prefix: "", core: `${m[1]}R${m[2]}` };
+  if (s.includes("/")) return { prefix: m[1] || "", core: `${m[2]}R${m[3]}`, flot: false };
+  // Tire Rack's catalog writes flotation sizes as 35X12.5R20, not 35X12.50R20.
+  return { prefix: "", core: `${m[1].replace(/(\.\d)0$/, "$1")}R${m[2]}`, flot: true };
 }
 
 async function handleTireRack(request, env, ctx, url) {
@@ -214,7 +215,7 @@ async function handleTireRack(request, env, ctx, url) {
 
   const cacheKey = new Request(`https://tiresforanything.com/api/tirerack-cache/${encodeURIComponent(size.prefix + size.core)}`);
   const cache = caches.default;
-  const hit = url.searchParams.has("debug") ? null : await cache.match(cacheKey);
+  const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
   const query = `query TR($cid: ID!, $partners: [ID!], $kw: [String!], $pid: ID!) {
@@ -229,7 +230,7 @@ async function handleTireRack(request, env, ctx, url) {
       headers: { authorization: `Bearer ${env.CJ_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({
         query,
-        variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [url.searchParams.get("kw") && url.hostname.endsWith(".workers.dev") ? url.searchParams.get("kw").slice(0, 30) : size.prefix + size.core], pid: TR_CJ.pid },
+        variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [size.prefix ? `${size.core} ${size.prefix === "ST" ? "D" : "E"}` : size.core], pid: TR_CJ.pid },
       }),
     });
     const raw = await res.text();
@@ -249,12 +250,15 @@ async function handleTireRack(request, env, ctx, url) {
   }
 
   // CJ's keyword search is loose, so keep only tires whose title has this exact size.
+  // Tire Rack titles leave off LT and ST and put a load range letter after the size ("265/70R17 E 121/118S").
+  // P-metric searches skip those, LT and ST searches need them, and ST searches also need a trailer tire.
   const want = size.core.replace("/", "\\/").replace(/\./g, "\\.").replace("R", "Z?R");
-  const sizeRe = new RegExp(`(^|[^0-9A-Z])${size.prefix === "LT" ? "LT" : size.prefix === "ST" ? "ST" : "(P)?"}${want}([^0-9.]|$)`, "i");
-  if (url.searchParams.get("debug") === "1" && url.hostname.endsWith(".workers.dev")) {
-    const list = data?.data?.shoppingProducts?.resultList || [];
-    return json({ kw: size.prefix + size.core, n: list.length, titles: list.slice(0, 40).map((p) => String(p.title || "").slice(0, 90)) });
-  }
+  const head = `(^|[^0-9A-Z/])(P|LT|ST)?${want}`;
+  const sizeRe = size.flot
+    ? new RegExp(`${head}([^0-9.]|$)`, "i")
+    : size.prefix
+      ? new RegExp(`${head}\\s+[B-F]\\s`, "i")
+      : new RegExp(`${head}(?!\\s+[B-F]\\s)([^0-9.]|$)`, "i");
   const seen = new Set();
   const items = [];
   for (const p of data?.data?.shoppingProducts?.resultList || []) {
@@ -267,7 +271,9 @@ async function handleTireRack(request, env, ctx, url) {
     }
     if (!/(^|\.)tirerack\.com$/.test(link.hostname) || !/\/tires\//.test(link.pathname)) continue;
     if (!sizeRe.test(title)) continue;
-    const key = title.toLowerCase();
+    if (size.prefix === "ST" && !/trailer/i.test(title)) continue;
+    // The same tire can be listed more than once under different part numbers (the last word of the title).
+    const key = title.replace(/\s+\S+$/, "").toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     const click = String(p.linkCode?.clickUrl || "");
