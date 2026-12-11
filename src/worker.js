@@ -188,7 +188,7 @@ function json(obj, status = 200) {
 // Needs a CJ personal access token saved as the Worker secret CJ_TOKEN (Cloudflare dashboard > Workers >
 // tiresforanything > Settings > Variables and Secrets). Without it the page falls back to Tire Rack category links.
 const TR_CJ = {
-  companyId: "7800312", // McDaniel Network LLC's CJ company ID (CID)
+  companyId: "8108783", // McDaniel Network LLC's CJ company ID (CID)
   partnerId: "1463221", // The Tire Rack, advertiser ID in CJ
   pid: "101912573", // promotional property: www.tiresforanything.com
   adId: "15734228", // Tire Rack link ID used for deep links
