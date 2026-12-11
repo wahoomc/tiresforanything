@@ -203,7 +203,7 @@ function trNormalSize(raw) {
   const s = String(raw || "").toUpperCase().replace(/\s+/g, "").slice(0, 24);
   const m = s.match(/^(P|LT|ST)?(\d{3}\/\d{2})Z?R(\d{2})$/) || s.match(/^(\d{2}(?:\.\d)?X\d{1,2}(?:\.\d{1,2})?)R(\d{2})(LT)?$/);
   if (!m) return null;
-  if (s.includes("/")) return { prefix: m[1] || "", core: `${m[2]}R${m[3]}`, flot: false };
+  if (s.includes("/")) return { prefix: m[1] === "P" ? "" : m[1] || "", core: `${m[2]}R${m[3]}`, flot: false };
   // Tire Rack's catalog writes flotation sizes as 35X12.5R20, not 35X12.50R20.
   return { prefix: "", core: `${m[1].replace(/(\.\d)0$/, "$1")}R${m[2]}`, flot: true };
 }
