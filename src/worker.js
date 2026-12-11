@@ -213,7 +213,7 @@ async function handleTireRack(request, env, ctx, url) {
   if (!size) return json({ ok: false, reason: "size" }, 400);
   if (!env.CJ_TOKEN) return json({ ok: false, reason: "off" }, 503);
 
-  const cacheKey = new Request(`https://tiresforanything.com/api/tirerack-cache/${encodeURIComponent(size.prefix + size.core)}`);
+  const cacheKey = new Request(`https://tiresforanything.com/api/tirerack-cache/v2/${encodeURIComponent(size.prefix + size.core)}`);
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
@@ -293,6 +293,7 @@ async function handleTireRack(request, env, ctx, url) {
   const out = new Response(JSON.stringify({ ok: true, size: size.prefix + size.core, items }), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" },
   });
-  ctx.waitUntil(cache.put(cacheKey, out.clone()));
+  // Only keep results that found tires, so a size that comes back empty is looked up again next time.
+  if (items.length) ctx.waitUntil(cache.put(cacheKey, out.clone()));
   return out;
 }
