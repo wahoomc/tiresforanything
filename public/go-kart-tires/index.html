@@ -228,6 +228,20 @@ footer .wrap{display:grid;gap:10px}
 .shoplink::after{content:"\2197";margin-left:6px;font-size:.85em}
 .shoplink:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
+/* tire rack */
+.trbox{display:grid;gap:10px}
+.trbox + .trbox,.trbox + h3{border-top:1px solid var(--line);padding-top:12px}
+button.shoplink{background:none;cursor:pointer;font-family:inherit}
+button.shoplink::after{content:"\2193"}
+.trres{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px;display:grid;gap:10px}
+.trres:empty{display:none}
+.trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.trcard{border:1.5px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg,transparent)}
+.trcard:hover{border-color:var(--accent)}
+.trcard img{width:100%;height:110px;object-fit:contain;background:#fff;border-radius:6px}
+.trcard b{font-size:.92rem;line-height:1.25}
+.trcard small{color:var(--muted)}
+.trcard span{font-weight:700}
 /* caution + legal */
 :root{--warn:#A8381C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn:#F08766}}
@@ -438,7 +452,7 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
     <div><b style="font-family:var(--display);text-transform:uppercase;font-size:1.1rem;color:var(--ink)">Tires for Anything</b> · tiresforanything.com</div>
     <div class="row" style="gap:16px"><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms and disclaimers</a><a href="/affiliate-disclosure/">Affiliate disclosure</a><a href="/contact/">Contact</a><a href="/for-dealers/">For dealers</a><a href="#request">Can't find your tire?</a></div>
     <p><b>Safety notice:</b> Information on this site is general and educational. It is not professional, mechanical or aviation advice, and it doesn't replace your manufacturer's specifications or a qualified technician. You are responsible for verifying any tire before you buy, install or use it. <a href="/terms/">Read the full terms and disclaimers</a>.</p>
-    <p>Some links on this site are affiliate links. If you buy through them, we may earn a commission at no extra cost to you. Featured dealers pay for placement, and they're always labeled. We never earn commissions on non-standard fitments. As an Amazon Associate I earn from qualifying purchases.</p>
+    <p>Some links on this site are affiliate links. If you buy through them, we may earn a commission at no extra cost to you. Featured dealers pay for placement, and they're always labeled. We never earn commissions on non-standard fitments. As an Amazon Associate I earn from qualifying purchases. We are also a Tire Rack affiliate and may earn a commission on Tire Rack purchases.</p>
     <p>Product and company names are trademarks of their owners, used for identification only. Tires for Anything is not affiliated with any manufacturer named on this site.</p>
   </div>
 </footer>
@@ -876,6 +890,7 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
       else sh.appendChild(amzLink(small?"Tire only":"This size",rz+" "+term));
       if(small)sh.appendChild(amzLink("Mounted on a wheel",rz+" tire and wheel assembly"));
       host.appendChild(sh);
+      if(typeof TR!=="undefined"&&TR[lk]&&trSizeOk(rz)){var tro=document.createElement("div");tro.className="trres";tro.setAttribute("aria-live","polite");host.appendChild(tro);trSearch(tro,trSizeOk(rz),lk);}
       var lvl=/^(lawn|mobility|bicycles|motorsport)$/.test(lk)||(lk==="atv"&&/golf/i.test(r.kind))?"diy":(lk==="semi"||/OTR|Farm tractor rear|Commercial|military|Older truck/i.test(r.kind))?"pro":"shop";
       var ir=document.createElement("div");ir.className="row";ir.style.alignItems="center";
       var il2=document.createElement("span");il2.className="note";il2.textContent=lvl==="diy"?"Install: most owners do this one at home.":lvl==="pro"?"Install: too big to mount yourself.":"Install: a local shop can mount it.";ir.appendChild(il2);
@@ -983,9 +998,67 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
     semi:[["11R22.5 steer tires","11R22.5 steer tire"],["11R22.5 drive tires","11R22.5 drive tire"],["Dual-foot truck tire gauge","dual foot truck tire pressure gauge"],["Tread depth gauge","truck tire tread depth gauge"],["Valve stem extenders","truck dual wheel valve stem extenders"]],
     construction:[["Skid steer tires","skid steer tires 12-16.5"],["Backhoe tires","backhoe tires"],["Loader tires","loader tire 20.5-25"],["Heavy-duty tire inflator","heavy duty tire inflator"]]
   };
+  /* ---------- Tire Rack affiliate links (CJ Affiliate, Tires for Anything property) ---------- */
+  // Every Tire Rack link on the site goes through this CJ tracking link. Never link to tirerack.com directly.
+  var TR_CLICK="https://www.tkqlhce.com/click-101912573-15734228";
+  function tr(path){return TR_CLICK+"?url="+encodeURIComponent("https://www.tirerack.com"+path);}
+  function trLink(label,path,cls){var a=document.createElement("a");a.className=cls||"shoplink";a.href=tr(path);a.target="_blank";a.rel="sponsored nofollow noopener";a.textContent=label;return a;}
+  var TR_NOTE="Tire Rack links are affiliate links. As a Tire Rack affiliate, we may earn a commission if you buy, at no extra cost to you.";
+  // Tire Rack shopping categories that match each guide. Tire Rack doesn't sell tires for the other guides.
+  var TR={
+    cars:{h:"Shop car tires at Tire Rack",l:[["All-season and touring","/tires/all-season"],["Summer and performance","/tires/summer"],["Winter and snow","/tires/winter-snow"],["Spare tires","/tires/spare"],["Tire and wheel packages","/packages"],["Shop by wheel size","/tires/sizes/index.jsp"]],
+      x:[["TPMS sensors","/parts/tpms"],["Tire inflation tools","/accessories/category.jsp?category=Tire+Inflation"],["Tire storage","/accessories/category.jsp?category=Tire+Storage"],["Lug nuts and wheel locks","/parts/lug-nuts-wheel-locks"]]},
+    trucks:{h:"Shop truck and SUV tires at Tire Rack",l:[["Truck tires","/tires/truck"],["All-terrain","/tires/all-terrain"],["On-road all-terrain","/tires/all-terrain/on-road"],["Mud-terrain","/tires/mud-terrain"],["Rugged-terrain","/tires/rugged-terrain"],["Commercial all-terrain","/tires/all-terrain/hd-commercial"],["Jeep tires","/tires/jeep"],["Winter and snow","/tires/winter-snow"],["33-inch tires","/tires/33-inch"],["35-inch tires","/tires/35-inch"],["37-inch tires","/tires/37-inch"]],
+      x:[["TPMS sensors","/parts/tpms"],["Tire inflation tools","/accessories/category.jsp?category=Tire+Inflation"],["Lug nuts and wheel locks","/parts/lug-nuts-wheel-locks"]]},
+    trailer:{h:"Shop trailer tires at Tire Rack",l:[["Trailer tires","/tires/trailer"],["15-inch tires","/tires/15-inch"],["16-inch tires","/tires/16-inch"]],n:"Tire Rack's trailer tires are mostly 15 and 16 inch. For 8 to 13 inch trailer tires, use the Amazon links below."},
+    rv:{h:"Shop RV tires at Tire Rack",l:[["Travel trailer and fifth-wheel tires","/tires/trailer"],["Light truck tires for Class C and camper vans","/tires/truck"],["Commercial all-terrain","/tires/all-terrain/hd-commercial"]],n:"Tire Rack doesn't list 19.5 and 22.5 inch motorhome tires. For those, use the installer links in the size table."},
+    racing:{h:"Shop track and competition tires at Tire Rack",l:[["All track and competition","/tires/track"],["Streetable track tires","/tires/track/streetable"],["Racetrack and autocross only","/tires/track/autocross"],["Wet racetrack and autocross","/tires/track/wet"],["Drag racing tires","/tires/track/drag"]]},
+    vintage:{h:"Shop classic tires at Tire Rack",l:[["Classic and vintage tires","/tires/classic-vintage"]],n:"Tire Rack carries modern-construction tires in classic styles. For period-correct bias-ply sizes, see the vintage specialists on this page."}
+  };
+  function trBlock(k){
+    var c=TR[k];if(!c)return null;
+    var box=document.createElement("div");box.className="trbox";
+    var h=document.createElement("h3");h.textContent=c.h;box.appendChild(h);
+    var row=document.createElement("div");row.className="chips";
+    c.l.forEach(function(it){row.appendChild(trLink(it[0],it[1]));});box.appendChild(row);
+    if(c.x){var xh=document.createElement("p");xh.className="note";xh.textContent="Tools and parts:";box.appendChild(xh);
+      var xr=document.createElement("div");xr.className="chips";c.x.forEach(function(it){xr.appendChild(trLink(it[0],it[1]));});box.appendChild(xr);}
+    var n=document.createElement("p");n.className="note";n.textContent=(c.n?c.n+" ":"")+TR_NOTE;box.appendChild(n);
+    return box;
+  }
+  // Live Tire Rack search by size, from Tire Rack's product catalog in CJ (see /api/tirerack in src/worker.js).
+  // Returns the size Tire Rack lists (like 225/65R17, LT265/70R17 or 35X12.50R20), or "" for sizes it doesn't sell.
+  function trSizeOk(s){s=String(s||"").toUpperCase().trim();var m=s.match(/^(P|LT|ST)? ?\d{3}\/\d{2} ?Z?R ?\d{2}(?![.\d])/)||s.match(/^\d{2}(\.\d)?X\d{1,2}(\.\d{1,2})? ?R ?\d{2}(?![.\d])( ?LT)?/);return m?m[0].replace(/\s+/g,""):"";}
+  function trSearch(out,size,k){
+    out.textContent="";
+    var h=document.createElement("b");h.textContent="Tire Rack tires in "+size.toUpperCase();out.appendChild(h);
+    var st=document.createElement("p");st.className="note";st.textContent="Looking at Tire Rack's catalog...";out.appendChild(st);
+    function fallback(msg){
+      st.textContent=msg;
+      var c=TR[k]||TR.cars,row=document.createElement("div");row.className="chips";
+      c.l.slice(0,4).forEach(function(it){row.appendChild(trLink(it[0],it[1]));});out.appendChild(row);
+      var n=document.createElement("p");n.className="note";n.textContent=TR_NOTE;out.appendChild(n);
+    }
+    fetch("/api/tirerack?size="+encodeURIComponent(size)).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.ok||!d.items||!d.items.length){fallback(d&&d.ok?"Tire Rack's catalog has no tires listed in this exact size right now. Browse Tire Rack by category instead:":"Browse Tire Rack by category:");return;}
+      st.textContent=d.items.length+" tire"+(d.items.length===1?"":"s")+" from Tire Rack's catalog. Prices are Tire Rack's listed price per tire; check the final price at Tire Rack.";
+      var g=document.createElement("div");g.className="trgrid";
+      d.items.forEach(function(it){
+        var a=document.createElement("a");a.className="trcard";a.href=it.u;a.target="_blank";a.rel="sponsored nofollow noopener";
+        if(it.i){var im=document.createElement("img");im.src=it.i;im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";a.appendChild(im);}
+        var t=document.createElement("b");t.textContent=it.t;a.appendChild(t);
+        if(it.p){var p=document.createElement("span");p.textContent="$"+it.p+" each";a.appendChild(p);}
+        var m=document.createElement("small");m.textContent="See it at Tire Rack";a.appendChild(m);
+        g.appendChild(a);
+      });
+      out.appendChild(g);
+      var n=document.createElement("p");n.className="note";n.textContent=TR_NOTE;out.appendChild(n);
+    }).catch(function(){fallback("Browse Tire Rack by category:");});
+  }
   document.querySelectorAll(".shop").forEach(function(el){
     el.textContent="";var items=SHOP[el.getAttribute("data-shop")]||[];
-    if(!items.length){el.parentNode.hidden=true;return;}
+    var trb=trBlock(el.getAttribute("data-shop"));if(trb)el.appendChild(trb);
+    if(!items.length){if(!trb)el.parentNode.hidden=true;return;}
     if(el.getAttribute("data-shop")==="aviation"){
       var ah=document.createElement("h3");ah.textContent="Aircraft tires and tubes";
       var ar=document.createElement("div");ar.className="chips";
@@ -1256,6 +1329,7 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
       ["3.50-10","","Larger outdoor scooters","For rough or uneven ground"]
     ]
   };
+  function trOut(k){var id="trr-"+k,o=document.getElementById(id);if(o)return o;var n=$id("sfn-"+k);o=document.createElement("div");o.id=id;o.className="trres";o.setAttribute("aria-live","polite");n.parentNode.insertBefore(o,n.nextSibling);return o;}
   Object.keys(FINDERS).forEach(function(k){
     var body=$id("sft-"+k),inp=$id("sf-"+k),note=$id("sfn-"+k);
     function draw(){
@@ -1272,7 +1346,11 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
         if(k==="vintage"&&!r[1]){ts.appendChild(soonBadge());}
         else if(false){var sb=document.createElement("button");sb.type="button";sb.className="shoplink";sb.style.background="none";sb.style.cursor="pointer";sb.textContent="Specialists";sb.addEventListener("click",function(){var d=$id("vintage-dealers");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});});ts.appendChild(sb);}
         else if(k==="aviation"){ts.appendChild(airQuote("Get a quote",r[0]));}
-        else{var mq=mountQuery(k,r);ts.appendChild(amzLink(mq?"Tire only":"Amazon",finderQuery(k,r)));if(mq){ts.appendChild(document.createTextNode(" "));ts.appendChild(amzLink("Mounted",mq));}}
+        else{var mq=mountQuery(k,r);ts.appendChild(amzLink(mq?"Tire only":"Amazon",finderQuery(k,r)));if(mq){ts.appendChild(document.createTextNode(" "));ts.appendChild(amzLink("Mounted",mq));}
+          var trSize=trSizeOk(r[0])||trSizeOk(String(r[1]||"").replace(/^about\s+/i,""));
+          if(TR[k]&&trSize){var tb=document.createElement("button");tb.type="button";tb.className="shoplink";tb.textContent="Tire Rack";tb.title="Show Tire Rack tires in this size";
+            tb.addEventListener("click",function(){var o=trOut(k);trSearch(o,trSize,k);o.scrollIntoView({behavior:"smooth",block:"nearest"});});
+            ts.appendChild(document.createTextNode(" "));ts.appendChild(tb);}}
         tr.appendChild(ts);
         tr.appendChild(installCell(k,installLevel(k,r),r[4]||r[0]));
         body.appendChild(tr);
@@ -1367,6 +1445,7 @@ td .shoplink{padding:3px 10px;font-size:.82rem;white-space:nowrap}
       out.appendChild(row);
       var d=document.createElement("p");d.className="note";d.textContent="As an Amazon Associate I earn from qualifying purchases. These are search results, so confirm the size before you buy.";out.appendChild(d);
       if(k==="aviation"){var av=document.createElement("p");av.className="note";av.textContent="Aircraft tires must be approved for your aircraft. Buy only a TSO-approved tire (or one labeled for experimental and light-sport use, if that's what you fly) that matches the size and ply rating in your parts catalog.";out.appendChild(av);}
+      if(TR[k]&&trSizeOk(S)){var tro=document.createElement("div");tro.className="trres";out.appendChild(tro);trSearch(tro,trSizeOk(S),k);}
       if(k==="vintage"){var v=document.createElement("p");v.className="note";var va=document.createElement("a");va.href=pageHref("vintage");va.textContent="the vintage specialists";v.appendChild(document.createTextNode("Looking for a period-correct size? Try "));v.appendChild(va);v.appendChild(document.createTextNode(". They carry sizes Amazon doesn't."));out.appendChild(v);}
     }else if(k==="aviation"){
       var ap=document.createElement("p");ap.textContent="Aircraft tires have to match your aircraft's approved parts, so we don't link to general shopping sites. Check your parts catalog, and talk with your mechanic or an aviation supplier.";out.appendChild(ap);

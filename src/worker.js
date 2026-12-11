@@ -4,8 +4,11 @@
 import SCHEDULE from "./schedule.json";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/tirerack") {
+      return handleTireRack(request, env, ctx, url);
+    }
     if (url.pathname === "/api/request") {
       return handleRequest(request, env);
     }
@@ -142,7 +145,7 @@ async function handleRequest(request, env) {
 
 // Click counting. One record per day, like stats:2026-10-25 = {"amazon | trailer-tires": 12, ...}.
 // No personal data is stored. Visits from workers.dev (preview) are kept separate as test-stats.
-const EVENTS = ["amazon", "darkside", "find_shop", "quote_open", "request_open", "decode"];
+const EVENTS = ["amazon", "tirerack", "darkside", "find_shop", "quote_open", "request_open", "decode"];
 
 async function handleEvent(request, env) {
   if (request.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -177,4 +180,99 @@ function json(obj, status = 200) {
     status,
     headers: { "content-type": "application/json; charset=utf-8" },
   });
+}
+
+// ---------- Tire Rack search by size ----------
+// Looks up Tire Rack tires in one size from Tire Rack's product catalog, using CJ Affiliate's Product Search API.
+// Every link it returns carries the CJ tracking for the Tires for Anything property, so all clicks are credited.
+// Needs a CJ personal access token saved as the Worker secret CJ_TOKEN (Cloudflare dashboard > Workers >
+// tiresforanything > Settings > Variables and Secrets). Without it the page falls back to Tire Rack category links.
+const TR_CJ = {
+  companyId: "7800312", // McDaniel Network LLC's CJ company ID (CID)
+  partnerId: "1463221", // The Tire Rack, advertiser ID in CJ
+  pid: "101912573", // promotional property: www.tiresforanything.com
+  adId: "15734228", // Tire Rack link ID used for deep links
+};
+const TR_CLICK = /^https:\/\/www\.(tkqlhce|anrdoezrs|jdoqocy|dpbolvw|kqzyfj)\.com\/click-101912573-\d+/;
+
+function trDeepLink(link) {
+  return `https://www.tkqlhce.com/click-${TR_CJ.pid}-${TR_CJ.adId}?url=${encodeURIComponent(link)}`;
+}
+
+function trNormalSize(raw) {
+  const s = String(raw || "").toUpperCase().replace(/\s+/g, "").slice(0, 24);
+  const m = s.match(/^(P|LT|ST)?(\d{3}\/\d{2})Z?R(\d{2})$/) || s.match(/^(\d{2}(?:\.\d)?X\d{1,2}(?:\.\d{1,2})?)R(\d{2})(LT)?$/);
+  if (!m) return null;
+  if (s.includes("/")) return { prefix: m[1] || "", core: `${m[2]}R${m[3]}` };
+  return { prefix: "", core: `${m[1]}R${m[2]}` };
+}
+
+async function handleTireRack(request, env, ctx, url) {
+  const size = trNormalSize(url.searchParams.get("size"));
+  if (!size) return json({ ok: false, reason: "size" }, 400);
+  if (!env.CJ_TOKEN) return json({ ok: false, reason: "off" }, 503);
+
+  const cacheKey = new Request(`https://tiresforanything.com/api/tirerack-cache/${encodeURIComponent(size.prefix + size.core)}`);
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return hit;
+
+  const query = `query TR($cid: ID!, $partners: [ID!], $kw: [String!], $pid: ID!) {
+    shoppingProducts(companyId: $cid, partnerIds: $partners, keywords: $kw, limit: 60) {
+      resultList { id title brand link imageLink price { amount currency } linkCode(pid: $pid) { clickUrl } }
+    }
+  }`;
+  let data;
+  try {
+    const res = await fetch("https://ads.api.cj.com/query", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.CJ_TOKEN}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        query,
+        variables: { cid: TR_CJ.companyId, partners: [TR_CJ.partnerId], kw: [size.prefix + size.core], pid: TR_CJ.pid },
+      }),
+    });
+    data = await res.json();
+    if (!res.ok || data.errors) throw new Error("cj");
+  } catch {
+    return json({ ok: false, reason: "api" }, 502);
+  }
+
+  // CJ's keyword search is loose, so keep only tires whose title has this exact size.
+  const want = size.core.replace("/", "\\/").replace(/\./g, "\\.").replace("R", "Z?R");
+  const sizeRe = new RegExp(`(^|[^0-9A-Z])${size.prefix === "LT" ? "LT" : size.prefix === "ST" ? "ST" : "(P)?"}${want}([^0-9.]|$)`, "i");
+  const seen = new Set();
+  const items = [];
+  for (const p of data?.data?.shoppingProducts?.resultList || []) {
+    const title = String(p.title || "").replace(/\s+/g, " ").trim();
+    let link;
+    try {
+      link = new URL(p.link);
+    } catch {
+      continue;
+    }
+    if (!/(^|\.)tirerack\.com$/.test(link.hostname) || !/\/tires\//.test(link.pathname)) continue;
+    if (!sizeRe.test(title)) continue;
+    const key = title.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const click = String(p.linkCode?.clickUrl || "");
+    const u = TR_CLICK.test(click) ? click : trDeepLink(link.href);
+    let img = "";
+    try {
+      const iu = new URL(p.imageLink);
+      if (iu.protocol === "https:" && /(^|\.)tirerack\.com$/.test(iu.hostname)) img = iu.href;
+    } catch {}
+    const amt = Number(p.price?.amount);
+    const price = (p.price?.currency || "USD") === "USD" && amt > 0 ? amt.toFixed(2) : "";
+    items.push({ t: title.slice(0, 120), u, i: img, p: price });
+    if (items.length >= 12) break;
+  }
+  items.sort((a, b) => (Number(a.p) || 1e9) - (Number(b.p) || 1e9));
+
+  const out = new Response(JSON.stringify({ ok: true, size: size.prefix + size.core, items }), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" },
+  });
+  ctx.waitUntil(cache.put(cacheKey, out.clone()));
+  return out;
 }
